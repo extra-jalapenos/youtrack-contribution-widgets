@@ -1,8 +1,9 @@
 import { memo, useEffect, useState } from "react";
 import "@jetbrains/ring-ui-built/components/style.css";
-// import "../../style/layout.css";
+
 import "../../style/base.css";
 import "../../style/svg.css";
+import "../layout.css";
 
 import type {EmbeddableWidgetAPI, HostAPI } from "../../../@types/globals";
 
@@ -60,7 +61,18 @@ const AppComponent = () => {
     console.info("trying to register")
     try {
       const newHost = await YTApp.register({
-        onConfigure: () => setIsConfiguring(true),
+        onConfigure: async () => {
+          // tell YouTrack to switch the widget into its configuration (modal) mode
+          try {
+            const configHost = await YTApp.register();
+            if ("enterConfigMode" in configHost) {
+              await configHost.enterConfigMode();
+            }
+          } catch (e) {
+            console.error("Could not enter config mode", e);
+          }
+          setIsConfiguring(true);
+        },
       });
 
       if (!("readConfig" in newHost)) {
@@ -152,7 +164,7 @@ const AppComponent = () => {
       const endDate = to.toISOString().split("T")[0];
 
       return await newHost.fetchYouTrack<FetchedDataPoint[]>(
-          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}`,
+          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}&$top=-1`,
       );
     };
 
@@ -217,7 +229,7 @@ const AppComponent = () => {
 
 
   return (
-    <>
+    <div className="plot-grid">
       <section id="header" className="component">
         <ButtonToolbar>
           <ButtonGroup>
@@ -251,7 +263,18 @@ const AppComponent = () => {
               })}
             </ButtonGroup> */}
 
-          <Button onClick={() => setIsConfiguring(!isConfiguring)}>
+          <Button
+            onClick={async () => {
+              if (!isConfiguring && host && host !== "localhost") {
+                try {
+                  await host.enterConfigMode();
+                } catch (e) {
+                  console.error("Could not enter config mode", e);
+                }
+              }
+              setIsConfiguring(!isConfiguring);
+            }}
+          >
             Configure
           </Button>
 
@@ -293,7 +316,7 @@ const AppComponent = () => {
               /> 
             </section>
           )}
-    </>
+    </div>
   );
 };
 

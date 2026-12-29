@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.app.json && vite build && youtrack-app validate dist",
     "build:nolint": "vite build && youtrack-app validate dist",
     "lint": "eslint . --ext cjs,js,ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "test": "echo 'no tests'",
+    "test": "node --test src/utils/*.test.ts",
     "pack": "rm -rf plot-widget.zip && cd dist && zip -r ../plot-widget.zip .",
     "load_env_vars": "set -a && source .env && set +a",
     "upload": "source .env && youtrack-app upload dist --host $YOUTRACK_HOST --token $YOUTRACK_API_TOKEN"
@@ -29,6 +29,7 @@
     "@jetbrains/youtrack-apps-tools": "^0.0.2",
     "@jetbrains/youtrack-scripting-api": "^2022.1.46592",
     "@types/d3": "^7.4.3",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.2.6",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/eslint-plugin": "^8.47.0",

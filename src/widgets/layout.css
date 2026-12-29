@@ -4,6 +4,15 @@
  * and the widget grows without limit.
  */
 
+.plot-grid {
+  display: grid;
+  grid-template-rows: min-content 1fr;
+  grid-template-areas: "header" "graph";
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
 #header {
   grid-area: header;
 }

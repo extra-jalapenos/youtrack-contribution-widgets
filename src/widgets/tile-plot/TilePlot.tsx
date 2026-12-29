@@ -12,9 +12,10 @@ import "d3-transition";
 import {describeDataPoint} from "../../utils/helper.ts";
 import {changeOpacity, colorScaleContributionCategorical, intensityScale} from "../../utils/colorScales.ts";
 import {timeMondays, timeFormat, timeMonday} from "d3";
+import {TILE_MARGINS, TILE_PADDING} from "../../utils/timeframe.ts";
 
 const TRANSITION_MS = 500
-const margins = { left: 40, top: 0, bottom: 10, right: 10 }
+const margins = TILE_MARGINS
 
 const WEEKDAYS = timeDays(timeMonday(new Date()), timeMonday.ceil(new Date())).map(
     d => timeFormat("%a")(d)
@@ -89,11 +90,10 @@ const TilePlot = ({
     const yScale = scaleBand<string>()
         .domain(WEEKDAYS)
         .range([0, canvasHeight])
-        .padding(0.2);
+        .padding(TILE_PADDING);
 
-    // the scrolling area is everything right of the pinned y-axis; it must be wider than
-    // the visible area, otherwise .scroll-area has nothing to scroll
-    const visibleCanvasWidth = viewBoxWidth - margins.left - margins.right;
+    // `timeframe` is already extended by the app to fill the visible width; when the picked
+    // range is longer, contentWidth exceeds the visible area and .scroll-area scrolls
     const contentWidth = union(xBandValues).size * yScale.step();
 
     useEffect(() => {
@@ -151,6 +151,7 @@ const TilePlot = ({
 
                     rects
                         .attr("fill", (d: ChartDataPoint) => colorScaleContributionCategorical(d.contribution))
+                        .attr("data-contribution", (d: ChartDataPoint) => d.contribution)
                         .attr("opacity", 0)
                         .transition()
                         .duration(duration)
@@ -163,6 +164,7 @@ const TilePlot = ({
                         .transition()
                         .duration(duration)
                         .attr("opacity", (d: ChartDataPoint) => intensityScale(d.totalMinutes))
+                        .attr("data-contribution", (d: ChartDataPoint) => d.contribution)
                         .attr("fill", (d: ChartDataPoint) => colorScaleContributionCategorical(d.contribution))
                 },
                 (exit) => exit.remove(),

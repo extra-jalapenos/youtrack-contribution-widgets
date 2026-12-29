@@ -13,10 +13,17 @@ export const changeOpacity = (colorString: string, opacity: number): string => {
     return color(colorString)!.copy({ opacity }).formatHex8()
 }
 
+// n bands need n - 1 thresholds (same bands as contributionLabelScale below); one color per band,
+// spread evenly over the linear color scale
 export const colorScaleContributionCategorical = scaleThreshold(
-    contributionLabels.en.map((_, i) => i / contributionLabels.en.length),
-    [...contributionLabels.en.map((_, i) => colorScaleContributionLinear(i/ contributionLabels.en.length / 0.8))]
+    contributionLabels.en.slice(1).map((_, i) => (i + 1) / contributionLabels.en.length),
+    contributionLabels.en.map((_, i) => colorScaleContributionLinear(i / (contributionLabels.en.length - 1)))
 )
+
+console.log(colorScaleContributionCategorical(0.2))
+console.log(colorScaleContributionCategorical(0.4))
+console.log(colorScaleContributionCategorical(0.7))
+console.log(colorScaleContributionCategorical(0.8))
 
 const constructContributionLabelScale = (labels: string[]) => {
     // without borders

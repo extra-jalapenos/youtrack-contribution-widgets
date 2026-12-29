@@ -1,4 +1,4 @@
-import { TimeInterval } from "d3";
+import type { TimeInterval } from "d3";
 
 export class TimeAggregationOption {
     dateAggregationFunction: TimeInterval | ((date: Date) => Date);

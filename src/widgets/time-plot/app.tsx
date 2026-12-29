@@ -2,8 +2,8 @@ import { memo, useEffect, useState } from "react";
 import "@jetbrains/ring-ui-built/components/style.css";
 
 import "../../style/base.css";
-import "../../style/base.css";
 import "../../style/svg.css";
+import "../layout.css";
 
 import type {EmbeddableWidgetAPI, HostAPI } from "../../../@types/globals";
 
@@ -145,7 +145,7 @@ const AppComponent = () => {
       const endDate = to.toISOString().split("T")[0];
 
       return await newHost.fetchYouTrack<FetchedDataPoint[]>(
-          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}`,
+          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}&$top=-1`,
       );
     };
 
@@ -190,7 +190,7 @@ const AppComponent = () => {
   }
 
   return (
-    <>
+    <div className="plot-grid">
       <section id="header" className="component">
         <ButtonToolbar>
           <ButtonGroup>
@@ -254,7 +254,7 @@ const AppComponent = () => {
           />
           )}
       </section>
-    </>
+    </div>
   );
 };
 

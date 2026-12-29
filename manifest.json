@@ -37,7 +37,8 @@
       "indexPath": "time-plot/index.html",
       "extensionPoint": "DASHBOARD_WIDGET",
       "iconPath": "time-plot/widget-icon.svg",
-      "description": "A bar chart grouped by either days, months, etc. showing the contributed time to issues defined in a query."
+      "description": "A bar chart grouped by either days, months, etc. showing the contributed time to issues defined in a query.",
+      "settingsSchemaPath": "time-plot/configuration-scheme.json"
     },
     {
       "key": "issue-list",

@@ -1,8 +1,9 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import "@jetbrains/ring-ui-built/components/style.css";
 
 import "../../style/base.css";
 import "../../style/svg.css";
+import "../layout.css";
 
 import type {EmbeddableWidgetAPI, HostAPI } from "../../../@types/globals";
 
@@ -11,6 +12,7 @@ import { Configuration } from "./Configuration.tsx";
 import { extractAllPeople } from "../../utils/dataService.ts";
 import { evaluateFromPOV, extractRelevantInfo } from "../../utils/processingData.ts";
 import { sub } from "date-fns";
+import { fitTimeframeToWidth } from "../../utils/timeframe.ts";
 
 import ButtonGroup from "@jetbrains/ring-ui-built/components/button-group/button-group";
 import Button from "@jetbrains/ring-ui-built/components/button/button";
@@ -119,6 +121,22 @@ const AppComponent = () => {
     from: sub(new Date(), { months: 3 }),
     to: new Date(),
   });
+
+  // size used for fitting the timeframe; only updated once resizing has settled so that
+  // dragging the widget edge does not trigger a refetch on every pixel
+  const [settledSize, setSettledSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    if (!isResizing) {
+      setSettledSize({ width: containerWidth, height: containerHeight });
+    }
+  }, [isResizing, containerWidth, containerHeight]);
+
+  // the picked timeframe, extended backwards if it does not fill the widget width
+  const effectiveTimeframe = useMemo(
+      () => fitTimeframeToWidth(timeframe, settledSize.width, settledSize.height),
+      [timeframe, settledSize],
+  );
+
   const [selectedTimeAggregationKey, setSelectedTimeAggregationKey] = useState<string>("week")
 
   const [extractedDataPoints, setExtractedDataPoints] = useState<
@@ -130,7 +148,7 @@ const AppComponent = () => {
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
 
   const loadData = async () => {
-    const { from, to } = timeframe;
+    const { from, to } = effectiveTimeframe;
     const fetchData = async () => {
       if (isLocalhost) {
         return mockData(from, to, ["David", "Britta", "Cinna"], 200);
@@ -145,7 +163,7 @@ const AppComponent = () => {
       const endDate = to.toISOString().split("T")[0];
 
       return await newHost.fetchYouTrack<FetchedDataPoint[]>(
-          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}`,
+          `workItems?startDate=${startDate}&endDate=${endDate}&fields=${fields}&query=${query}&$top=-1`,
       );
     };
 
@@ -163,7 +181,7 @@ const AppComponent = () => {
 
   useEffect(() => {
     loadData();
-  }, [timeframe, config?.query]);
+  }, [effectiveTimeframe, config?.query]);
 
   useEffect(() => {
     if (extractedDataPoints.length === 0) {
@@ -187,7 +205,7 @@ const AppComponent = () => {
     );
   }
   return (
-    <>
+    <div className="plot-grid">
       <section id="header" className="component">
         <ButtonToolbar>
           <ButtonGroup>
@@ -233,7 +251,7 @@ const AppComponent = () => {
         {(
           <TilePlot
             data={chartData}
-            timeframe={timeframe}
+            timeframe={effectiveTimeframe}
             width={containerWidth}
             height={containerHeight}
             isResizing={isResizing}
@@ -241,7 +259,7 @@ const AppComponent = () => {
               // <DummyComponent data={chartData} config={config} width={containerWidth} height={containerHeight} />
           )}
       </section>
-    </>
+    </div>
   );
 };
 
